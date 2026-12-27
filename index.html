@@ -2655,6 +2655,16 @@
           }
         });
 
+        state.favorites.forEach(f => {
+          if (normalizeCategory(f.cat) === "COIN" && f.ticker) {
+            const ex = normalizeExchange(state.coinExchange);
+            if (ex !== "UPBIT") {
+              const t = normalizeTicker("COIN", f.ticker);
+              extraTargets.set(`${ex}:${t}`, { ex, ticker: t });
+            }
+          }
+        });
+
         for (const item of extraTargets.values()) {
           if (item.ex === "BITHUMB") await fetchBithumbTicker(item.ticker);
           else if (item.ex === "BINANCE") await fetchBinanceTicker(item.ticker);
