@@ -2674,7 +2674,11 @@
         updateAssetPricesInPlace();
       }
 
+      let stockPollBusy = false;
       async function pollAllStockPrices() {
+        if (stockPollBusy) return;
+        stockPollBusy = true;
+        try {
         const targets = new Map();
         const chartCats = ["KR", "US", "CMD", "BOND"];
         if (chartCats.includes(state.selected.cat)) {
@@ -2689,12 +2693,21 @@
             targets.set(getPriceKey(c, a.ticker), { cat: c, ticker: a.ticker });
           }
         });
+        state.favorites.forEach(f => {
+          const c = normalizeCategory(f.cat);
+          if (chartCats.includes(c) && f.ticker) {
+            targets.set(getPriceKey(c, f.ticker), { cat: c, ticker: f.ticker });
+          }
+        });
 
         for (const item of targets.values()) {
           await fetchAssetPrice(item.cat, item.ticker);
         }
         renderSelectedBanner();
         updateAssetPricesInPlace();
+        } finally {
+          stockPollBusy = false;
+        }
       }
 
       /* =====================================================================
@@ -5599,7 +5612,7 @@
 
           setInterval(() => fetchUpbitBatchSnapshot(), 5000);
           pollAllStockPrices();
-          setInterval(() => pollAllStockPrices(), 15000);
+          setInterval(() => pollAllStockPrices(), 5000);
 
           try {
             if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
