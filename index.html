@@ -2382,7 +2382,7 @@
                 const info = { rawPrice: price, priceKRW: price, changeRate: chg, resolvedTicker: norm, exchange: "UPBIT" };
                 state.prices[getPriceKey("COIN", norm, "UPBIT")] = info;
                 syncAssetLastPrice("COIN", norm, price, chg, 0, "UPBIT");
-                if (!coinWsConnected) setWsBadge("🟡 업비트 시세(11초)");
+                if (!coinWsConnected) setWsBadge("🟡 업비트 시세(5초)");
                 return info;
               }
             }
@@ -2628,7 +2628,7 @@
                     syncAssetLastPrice("COIN", sym, price, chg, 0, "UPBIT");
                   }
                 });
-                if (!coinWsConnected) setWsBadge("🟡 업비트 시세(11초)");
+                if (!coinWsConnected) setWsBadge("🟡 업비트 시세(5초)");
               }
             }
           } catch (e) {}
@@ -5582,7 +5582,7 @@
           await fetchAssetPrice(state.selected.cat, state.selected.ticker);
           renderSelectedBanner();
 
-          setInterval(() => fetchUpbitBatchSnapshot(), 11000);
+          setInterval(() => fetchUpbitBatchSnapshot(), 5000);
           pollAllStockPrices();
           setInterval(() => pollAllStockPrices(), 15000);
 
