@@ -1736,6 +1736,7 @@
 
       let upbitWs = null;
       let upbitPingTimer = null;
+      let upbitReconnectTimer = null;
       let coinWsConnected = false;
       let tvScriptLoaded = false;
 
@@ -2530,6 +2531,7 @@
             upbitWs = null;
           }
           clearInterval(upbitPingTimer);
+          clearTimeout(upbitReconnectTimer);
 
           const codes = getTrackedCoinCodes()
             .filter(c => state.upbitSet.size === 0 || state.upbitSet.has(c))
@@ -2591,9 +2593,12 @@
           };
 
           ws.onclose = () => {
+            if (upbitWs !== ws) return;
             coinWsConnected = false;
             clearInterval(upbitPingTimer);
             fetchUpbitBatchSnapshot();
+            clearTimeout(upbitReconnectTimer);
+            upbitReconnectTimer = setTimeout(connectUpbitWebSocket, 5000);
           };
         } catch (e) {
           coinWsConnected = false;
